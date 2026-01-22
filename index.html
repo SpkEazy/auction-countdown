@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Countdown Timer</title>
+
+  <style>
+    :root{
+      --border:#222;
+      --bg:#fff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:#f2f2f2;
+      font-family: Arial, Helvetica, sans-serif;
+      color:#111;
+      display:flex;
+      justify-content:center;
+      padding:24px 12px;
+    }
+    .wrap{ width:min(900px, 100%); }
+
+    .timer-card{
+      background:var(--bg);
+      border:2px solid var(--border);
+    }
+
+    .title{
+      text-align:center;
+      font-weight:400;
+      letter-spacing:1px;
+      padding:16px 10px 12px;
+      font-size:28px;
+      border-bottom:2px solid var(--border);
+    }
+
+    .digits{
+      display:flex;
+      justify-content:center;
+      gap:28px;
+      padding:18px 16px 14px;
+    }
+    .unit{
+      text-align:center;
+      min-width:120px;
+    }
+    .num{
+      font-size:84px;
+      line-height:1;
+      font-weight:500;
+      letter-spacing:2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .label{
+      margin-top:6px;
+      font-size:14px;
+      letter-spacing:1px;
+    }
+
+    @media (max-width:720px){
+      .digits{gap:14px}
+      .unit{min-width:80px}
+      .num{font-size:64px}
+      .title{font-size:22px}
+    }
+    @media (max-width:460px){
+      .digits{gap:10px}
+      .unit{min-width:64px}
+      .num{font-size:54px}
+      .label{font-size:12px}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="timer-card" role="region" aria-label="Countdown timer">
+
+      <div class="title">TIME TO NEXT AUCTION</div>
+
+      <div class="digits" aria-live="polite">
+        <div class="unit">
+          <div class="num" id="days">00</div>
+          <div class="label">DAYS</div>
+        </div>
+        <div class="unit">
+          <div class="num" id="hours">00</div>
+          <div class="label">HOURS</div>
+        </div>
+        <div class="unit">
+          <div class="num" id="mins">00</div>
+          <div class="label">MINUTES</div>
+        </div>
+        <div class="unit">
+          <div class="num" id="secs">00</div>
+          <div class="label">SECONDS</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Countdown target: 31 Jan 2026 @ 10:30 SAST (UTC+02:00)
+    const TARGET = new Date("2026-01-31T10:30:00+02:00");
+
+    const $days = document.getElementById("days");
+    const $hours = document.getElementById("hours");
+    const $mins = document.getElementById("mins");
+    const $secs = document.getElementById("secs");
+
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    function render() {
+      const now = new Date();
+      let diffMs = TARGET - now;
+
+      if (diffMs <= 0) {
+        $days.textContent = "00";
+        $hours.textContent = "00";
+        $mins.textContent = "00";
+        $secs.textContent = "00";
+        return;
+      }
+
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+
+      $days.textContent = pad2(days);
+      $hours.textContent = pad2(hours);
+      $mins.textContent = pad2(mins);
+      $secs.textContent = pad2(secs);
+    }
+
+    render();
+
+    // Align updates to real seconds (no drift)
+    const delay = 1000 - new Date().getMilliseconds();
+    setTimeout(() => {
+      render();
+      setInterval(render, 1000);
+    }, delay);
+  </script>
+</body>
+</html>
